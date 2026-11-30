@@ -50,7 +50,7 @@ export function runTour(steps: Step[], key = KEY) {
   const card = make('tour-card');
   card.setAttribute('role', 'dialog');
   card.innerHTML =
-    '<p class="tour-count"></p><h3 class="tour-title"></h3><p class="tour-text"></p>' +
+    '<p class="tour-count"></p><h3 class="tour-title"></h3><p class="tour-text"></p><p class="tour-hint"></p>' +
     '<div class="tour-actions"><button type="button" class="tour-skip">Skip</button>' +
     '<span></span><button type="button" class="tour-back">Back</button>' +
     '<button type="button" class="tour-next">Next</button></div>';
@@ -83,6 +83,7 @@ export function runTour(steps: Step[], key = KEY) {
     card.querySelector('.tour-count')!.textContent = `${i + 1} of ${list.length}`;
     card.querySelector('.tour-title')!.textContent = s.title;
     card.querySelector('.tour-text')!.textContent = s.text;
+    card.querySelector('.tour-hint')!.textContent = '';
     card.querySelector<HTMLButtonElement>('.tour-back')!.hidden = i === 0;
     card.querySelector('.tour-next')!.textContent = i === list.length - 1 ? 'Got it' : 'Next';
   };
@@ -121,6 +122,20 @@ export function runTour(steps: Step[], key = KEY) {
   card.querySelector('.tour-next')!.addEventListener('click', () => go(1));
   card.querySelector('.tour-back')!.addEventListener('click', () => go(-1));
   card.querySelector('.tour-skip')!.addEventListener('click', end);
+  shade.addEventListener('click', (e) => {
+    const t = document.querySelector<HTMLElement>(list[i].sel);
+    const r = t?.getBoundingClientRect();
+    if (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+      end();
+      const hit = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
+      (hit?.closest<HTMLElement>('button, a') || hit)?.click();
+      return;
+    }
+    card.querySelector('.tour-hint')!.textContent = 'Tap Next to continue, or Skip to explore on your own.';
+    card.classList.remove('is-nudge');
+    void card.offsetWidth;
+    card.classList.add('is-nudge');
+  });
   shade.addEventListener('wheel', block, { passive: false });
   shade.addEventListener('touchmove', block, { passive: false });
   addEventListener('keydown', onKey, true);

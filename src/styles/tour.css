@@ -12,3 +12,11 @@
 .tour-back { border: 1px solid rgba(236, 232, 225, 0.25); background: none; color: #ece8e1; }
 .tour-back[hidden] { display: none; }
 .tour-next { border: 0; background: #da291c; color: #fff; font-weight: 600 !important; }
+.tour-hint { margin-top: 0.5rem; font-size: 0.85rem; line-height: 1.4; color: #ff8a3d; }
+.tour-hint:empty { display: none; }
+.tour-card.is-nudge { animation: tour-nudge 0.4s ease; }
+@keyframes tour-nudge { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
+.tour-hint { margin-top: 0.5rem; font-size: 0.85rem; line-height: 1.4; color: #ff8a3d; }
+.tour-hint:empty { display: none; }
+.tour-card.is-nudge { animation: tour-nudge 0.4s ease; }
+@keyframes tour-nudge { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
