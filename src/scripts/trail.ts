@@ -72,6 +72,8 @@ export function initTrail(root: HTMLElement): () => void {
   let wheelLock = 0;
   let vel = 0;
   let snap = false;
+  let pinStop = -1;
+  let pinUntil = 0;
   const teaseStart = performance.now() + 2200;
   const candleStars: SVGCircleElement[] = [];
 
@@ -243,7 +245,10 @@ export function initTrail(root: HTMLElement): () => void {
     if (!openSlug) return;
     const at = stops.findIndex((s) => s.slug === openSlug);
     openSlug = null;
-    if (!silent && at >= 0) window.setTimeout(() => scrollToStop(at, 'instant' as ScrollBehavior), 60);
+    if (!silent && at >= 0) {
+      pinStop = at;
+      pinUntil = performance.now() + 600;
+    }
     if (sheet.open) sheet.close();
     document.documentElement.classList.remove('is-paused');
     sheetBody.replaceChildren();
@@ -257,6 +262,11 @@ export function initTrail(root: HTMLElement): () => void {
   }
 
   function frame(now: number) {
+    if (pinUntil > now && pinStop >= 0) {
+      const y = top + ((pinStop * UNIT + WALK + DWELL * 0.3) / total) * scrollLen;
+      if (Math.abs(window.scrollY - y) > 2) window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
+      snap = true;
+    }
     const t = target(progress());
     const snapping = snap;
     if (snap) {
