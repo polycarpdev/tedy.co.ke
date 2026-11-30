@@ -46,3 +46,7 @@ html.has-jbar .site-header { top: var(--jbar-h); }
   .jbar-line .rt-label.rt-first { top: auto; bottom: 0.1rem; translate: calc(-100% - 0.55rem) 50%; }
   .jbar-line .rt-label.rt-last { top: auto; bottom: 0.1rem; translate: 0.55rem 50%; }
 }
+@media (min-width: 1024px) {
+  .jbar-line .rt-label.rt-first,
+  .jbar-line .rt-label.rt-last { top: calc(100% - 0.15rem); bottom: auto; translate: -50% 0; }
+}
