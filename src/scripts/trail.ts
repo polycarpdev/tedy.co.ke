@@ -75,6 +75,7 @@ export function initTrail(root: HTMLElement): () => void {
   const candleStars: SVGCircleElement[] = [];
 
   resetSky();
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
   function layout() {
     W = stage.clientWidth;
@@ -236,9 +237,11 @@ export function initTrail(root: HTMLElement): () => void {
     }
   }
 
-  function closeChapter(fromHash = false) {
+  function closeChapter(fromHash = false, silent = false) {
     if (!openSlug) return;
+    const at = stops.findIndex((s) => s.slug === openSlug);
     openSlug = null;
+    if (!silent && at >= 0) window.setTimeout(() => scrollToStop(at, 'instant' as ScrollBehavior), 60);
     if (sheet.open) sheet.close();
     document.documentElement.classList.remove('is-paused');
     sheetBody.replaceChildren();
@@ -544,7 +547,7 @@ export function initTrail(root: HTMLElement): () => void {
     stopCandles();
     stopStreams.forEach((f) => f());
     stopHomeward();
-    closeChapter(true);
+    closeChapter(true, true);
     window.removeEventListener('resize', layout);
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('wheel', onWheel);
