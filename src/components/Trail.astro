@@ -20,7 +20,7 @@ const stars = Array.from({ length: 40 }, () => ({
   d: (rand() * 4).toFixed(2),
 }));
 const data = JSON.stringify(
-  stops.map((s) => ({ slug: s.slug, year: yearText(s), outfit: s.outfit, accessory: s.accessory }))
+  stops.map((s) => ({ slug: s.slug, title: s.title, year: yearText(s), outfit: s.outfit, accessory: s.accessory }))
 );
 ---
 <section class="trail" data-trail data-at="start" data-stops={data} style={`--stops:${stops.length}`}>

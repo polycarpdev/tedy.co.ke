@@ -77,6 +77,12 @@ const paragraphs = (t: string) => t.split(/\n\s*\n/).map((p) => p.trim()).filter
   </div>
   <div class="sheet-body" data-sheet-body></div>
   <div class="sheet-foot">
-    <button class="btn" type="button" data-resume><Icon name="play" /> Resume the walk</button>
+    <button class="sheet-step sheet-prev" type="button" data-chapter-step="-1">
+      <Icon name="caret-left" /><span><small>Previous</small><b data-prev-title></b></span>
+    </button>
+    <button class="btn" type="button" data-resume><Icon name="play" /> Back to the walk</button>
+    <button class="sheet-step sheet-next" type="button" data-chapter-step="1">
+      <span><small>Next chapter</small><b data-next-title></b></span><Icon name="caret-right" />
+    </button>
   </div>
 </dialog>

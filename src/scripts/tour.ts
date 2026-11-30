@@ -4,6 +4,7 @@ import '../styles/tour.css';
 type Step = { sel: string; title: string; text: string };
 
 const KEY = 'tedy-tour-done';
+const GATE_KEY = 'tedy-tour-gate';
 
 const TRAIL: Step[] = [
   { sel: '.slide.is-active .stop-actions [data-open]', title: 'Read this chapter', text: "Tap here to read this part of Tedy's life and see all the photos." },
@@ -16,7 +17,7 @@ const TRAIL: Step[] = [
 ];
 
 const GATE: Step[] = [
-  { sel: '.vigil', title: 'Light a candle', text: 'Tap "Light a candle" to remember Tedy. Then tap "Start the journey" to walk through his life.' },
+  { sel: '.vigil', title: 'Start here', text: 'Tap the red "Light a candle" button to remember Tedy. Then tap "Start the journey" to walk through his life, one stop at a time.' },
   { sel: '.homeward', title: 'Bringing Tedy home', text: 'Tap here to follow his journey home, live.' },
   { sel: '[data-menu-open]', title: 'The menu', text: 'Open the menu for his full story, his photos, the eulogy and the campfire.' },
   { sel: '[data-tour-help]', title: 'Need help again?', text: 'Tap this button any time to see this guide again.' },
@@ -38,7 +39,7 @@ function make(cls: string) {
   return d;
 }
 
-export function runTour(steps: Step[]) {
+export function runTour(steps: Step[], key = KEY) {
   if (active || document.documentElement.classList.contains('is-paused')) return;
   const list = steps.filter((s) => visible(document.querySelector(s.sel)));
   if (!list.length) return;
@@ -90,7 +91,7 @@ export function runTour(steps: Step[]) {
     card.remove();
     active = false;
     try {
-      localStorage.setItem(KEY, '1');
+      localStorage.setItem(key, '1');
     } catch {
       active = false;
     }
@@ -130,7 +131,8 @@ function startForPage() {
     location.href = '/?tour=1';
     return;
   }
-  runTour(document.documentElement.classList.contains('is-gated') ? GATE : TRAIL);
+  const gated = document.documentElement.classList.contains('is-gated');
+  runTour(gated ? GATE : TRAIL, gated ? GATE_KEY : KEY);
 }
 
 let watch = 0;
@@ -141,17 +143,23 @@ function arm() {
   if (!trail) return;
   const forced = new URLSearchParams(location.search).has('tour');
   if (forced) history.replaceState(history.state, '', location.pathname + location.hash);
-  let done = false;
-  try {
-    done = localStorage.getItem(KEY) === '1';
-  } catch {
-    done = true;
-  }
+  const seen = (k: string) => {
+    try {
+      return localStorage.getItem(k) === '1';
+    } catch {
+      return true;
+    }
+  };
   if (forced) {
     window.setTimeout(startForPage, 1200);
     return;
   }
-  if (done) return;
+  if (!seen(GATE_KEY)) {
+    window.setTimeout(() => {
+      if (document.documentElement.classList.contains('is-gated')) runTour(GATE, GATE_KEY);
+    }, 2000);
+  }
+  if (seen(KEY)) return;
   let since = 0;
   watch = window.setInterval(() => {
     const ok = trail.dataset.at === 'mid' && !document.documentElement.classList.contains('is-paused');

@@ -4,7 +4,7 @@ import { initCandles } from './candle';
 import { initStream } from './stream';
 import { initHomeward } from './homeward';
 
-type Stop = { slug: string; year: string; outfit: string; accessory: string };
+type Stop = { slug: string; title: string; year: string; outfit: string; accessory: string };
 
 const WALK = 1;
 const DWELL = 0.8;
@@ -218,6 +218,17 @@ export function initTrail(root: HTMLElement): () => void {
     document.documentElement.classList.add('is-paused');
     openSlug = slug;
     markMoved();
+    const idx = stops.findIndex((s) => s.slug === slug);
+    const prev = sheet.querySelector<HTMLElement>('[data-chapter-step="-1"]');
+    const next = sheet.querySelector<HTMLElement>('[data-chapter-step="1"]');
+    if (prev) {
+      prev.hidden = idx <= 0;
+      prev.querySelector('[data-prev-title]')!.textContent = stops[idx - 1]?.title || '';
+    }
+    if (next) {
+      next.hidden = idx < 0 || idx >= n - 1;
+      next.querySelector('[data-next-title]')!.textContent = stops[idx + 1]?.title || '';
+    }
     if (!fromHash) {
       pushedHash = true;
       location.hash = `stop/${slug}`;
@@ -345,6 +356,17 @@ export function initTrail(root: HTMLElement): () => void {
 
   const onClick = (e: MouseEvent) => {
     lastInteract = performance.now();
+    const chap = (e.target as HTMLElement).closest<HTMLElement>('[data-chapter-step]');
+    if (chap && openSlug) {
+      const idx = stops.findIndex((s) => s.slug === openSlug);
+      const to = stops[idx + Number(chap.dataset.chapterStep)];
+      if (to) {
+        openChapter(to.slug, true);
+        history.replaceState(history.state, '', `#stop/${to.slug}`);
+        scrollToStop(stops.indexOf(to), 'instant' as ScrollBehavior);
+      }
+      return;
+    }
     const nav = (e.target as HTMLElement).closest<HTMLElement>('[data-car-step],[data-car-go]');
     if (nav) {
       const strip = nav.closest('.ch-carousel')?.querySelector<HTMLElement>('[data-carousel]');
