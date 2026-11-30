@@ -247,7 +247,7 @@ export function initTrail(root: HTMLElement): () => void {
     openSlug = null;
     if (!silent && at >= 0) {
       pinStop = at;
-      pinUntil = performance.now() + 600;
+      pinUntil = performance.now() + 1500;
     }
     if (sheet.open) sheet.close();
     document.documentElement.classList.remove('is-paused');
@@ -262,12 +262,14 @@ export function initTrail(root: HTMLElement): () => void {
   }
 
   function frame(now: number) {
+    let pinP = -1;
     if (pinUntil > now && pinStop >= 0) {
       const y = top + ((pinStop * UNIT + WALK + DWELL * 0.3) / total) * scrollLen;
       if (Math.abs(window.scrollY - y) > 2) window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
+      pinP = scrollLen > 0 ? clamp((y - top) / scrollLen, 0, 1) : 0;
       snap = true;
     }
-    const t = target(progress());
+    const t = target(pinP >= 0 ? pinP : progress());
     const snapping = snap;
     if (snap) {
       snap = false;
