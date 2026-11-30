@@ -236,8 +236,7 @@ export function initTrail(root: HTMLElement): () => void {
       next.querySelector('[data-next-title]')!.textContent = stops[idx + 1]?.title || '';
     }
     if (!fromHash) {
-      pushedHash = true;
-      location.hash = `stop/${slug}`;
+      history.replaceState(history.state, '', `${location.pathname}${location.search}#stop/${slug}`);
     }
   }
 
