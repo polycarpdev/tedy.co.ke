@@ -19,9 +19,12 @@ const links = [
   <a href="/" class="site-back" data-back aria-label="Back to the trail">
     <Icon name="caret-left" /> The trail
   </a>
-  <button type="button" class="menu-btn" data-menu-open aria-haspopup="dialog">
+  <div class="nav-right">
+    <button type="button" class="tour-btn" data-tour-help aria-label="How to use this site">?</button>
+    <button type="button" class="menu-btn" data-menu-open aria-haspopup="dialog">
     <span>Menu</span> <Icon name="list" />
   </button>
+  </div>
 </header>
 
 <dialog class="menu" data-menu aria-label="Menu" transition:persist="site-menu">
@@ -88,4 +91,8 @@ const links = [
   document.addEventListener('astro:before-swap', () => {
     document.querySelector<HTMLDialogElement>('[data-menu]')?.close();
   });
+</script>
+
+<script>
+  import '../scripts/tour';
 </script>

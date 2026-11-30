@@ -119,3 +119,18 @@
   .menu[open] { animation: menu-drop 0.25s ease; }
   @keyframes menu-drop { from { opacity: 0; transform: translateY(-0.5rem); } }
 }
+
+.site-header { mix-blend-mode: normal !important; }
+.nav-right { display: flex; align-items: center; gap: 0.5rem; margin-left: auto; }
+.site-mark, .site-back, .menu-btn, .tour-btn {
+  border: 1px solid rgba(236, 232, 225, 0.22) !important;
+  border-radius: 999px !important;
+  background: rgba(7, 9, 12, 0.66) !important;
+  color: #ece8e1 !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.site-mark { padding: 0.45rem 0.95rem; }
+.site-mark * { color: #ece8e1 !important; }
+.menu-btn { padding: 0.6rem 1.1rem !important; }
+.tour-btn { display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; padding: 0; font-family: var(--font-mono); font-size: 1.05rem; font-weight: 500; cursor: pointer; }
