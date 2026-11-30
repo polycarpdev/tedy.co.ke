@@ -40,7 +40,8 @@ function make(cls: string) {
 }
 
 export function runTour(steps: Step[], key = KEY) {
-  if (active || document.documentElement.classList.contains('is-paused')) return;
+  const host = document.querySelector<HTMLElement>('dialog[open]') || document.body;
+  if (active || (host === document.body && document.documentElement.classList.contains('is-paused'))) return;
   const list = steps.filter((s) => visible(document.querySelector(s.sel)));
   if (!list.length) return;
   active = true;
@@ -53,7 +54,7 @@ export function runTour(steps: Step[], key = KEY) {
     '<div class="tour-actions"><button type="button" class="tour-skip">Skip</button>' +
     '<span></span><button type="button" class="tour-back">Back</button>' +
     '<button type="button" class="tour-next">Next</button></div>';
-  document.body.append(shade, ring, card);
+  host.append(shade, ring, card);
   let i = 0;
   let raf = 0;
 
@@ -62,15 +63,17 @@ export function runTour(steps: Step[], key = KEY) {
     if (t) {
       const r = t.getBoundingClientRect();
       const pad = 8;
-      ring.style.cssText = `left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px`;
+      const hs = getComputedStyle(host);
+      const o = host !== document.body && (hs.transform !== 'none' || hs.filter !== 'none') ? host.getBoundingClientRect() : { left: 0, top: 0 };
+      ring.style.cssText = `left:${r.left - pad - o.left}px;top:${r.top - pad - o.top}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px`;
       const cw = Math.min(320, innerWidth - 24);
       card.style.width = `${cw}px`;
       const ch = card.offsetHeight;
       const below = r.bottom + pad + 12;
       const top = below + ch < innerHeight - 12 ? below : Math.max(12, r.top - pad - 12 - ch);
       const left = Math.min(Math.max(12, r.left + r.width / 2 - cw / 2), innerWidth - cw - 12);
-      card.style.left = `${left}px`;
-      card.style.top = `${top}px`;
+      card.style.left = `${left - o.left}px`;
+      card.style.top = `${top - o.top}px`;
     }
     raf = requestAnimationFrame(place);
   };
@@ -180,3 +183,39 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('astro:page-load', arm);
 document.addEventListener('astro:before-swap', () => clearInterval(watch));
+
+const CHAPTER_KEY = 'tedy-tour-chapter';
+const CHAPTER: Step[] = [
+  { sel: '.sheet .ch-thumbs', title: 'More photos', text: 'This chapter has more photos. Tap a small photo to see it, or use the arrows.' },
+  { sel: '.sheet .ch-next', title: 'Next photo', text: 'Tap the arrow to see the next photo. The photos also change on their own.' },
+  { sel: '.sheet .ch-text', title: 'His story', text: 'Scroll down to read the story of this part of his life.' },
+  { sel: '.sheet .sheet-next', title: 'Next chapter', text: 'Tap here to go straight to the next chapter.' },
+  { sel: '.sheet [data-resume]', title: 'Back to the walk', text: 'Tap here to close this chapter and continue walking with Tedy.' },
+];
+
+let sheetWatch = 0;
+
+function armSheet() {
+  clearInterval(sheetWatch);
+  if (!document.querySelector('[data-sheet]')) return;
+  try {
+    if (localStorage.getItem(CHAPTER_KEY) === '1') return;
+  } catch {
+    return;
+  }
+  let since = 0;
+  sheetWatch = window.setInterval(() => {
+    if (!document.querySelector('dialog[data-sheet][open]') || active) {
+      since = 0;
+      return;
+    }
+    since = since || performance.now();
+    if (performance.now() - since > 900) {
+      clearInterval(sheetWatch);
+      runTour(CHAPTER, CHAPTER_KEY);
+    }
+  }, 300);
+}
+
+document.addEventListener('astro:page-load', armSheet);
+document.addEventListener('astro:before-swap', () => clearInterval(sheetWatch));

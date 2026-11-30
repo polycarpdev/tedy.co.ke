@@ -214,6 +214,7 @@ export function initTrail(root: HTMLElement): () => void {
     if (!tpl) return;
     sheetBody.replaceChildren(tpl.content.cloneNode(true));
     sheet.scrollTop = 0;
+    sheet.classList.remove('is-read');
     if (!sheet.open) sheet.showModal();
     document.documentElement.classList.add('is-paused');
     openSlug = slug;
@@ -356,6 +357,10 @@ export function initTrail(root: HTMLElement): () => void {
 
   const onClick = (e: MouseEvent) => {
     lastInteract = performance.now();
+    if ((e.target as HTMLElement).closest('[data-read]')) {
+      sheet.querySelector('.ch-text')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     const chap = (e.target as HTMLElement).closest<HTMLElement>('[data-chapter-step]');
     if (chap && openSlug) {
       const idx = stops.findIndex((s) => s.slug === openSlug);
@@ -448,6 +453,10 @@ export function initTrail(root: HTMLElement): () => void {
 
   const onCarousel = (e: Event) => {
     const el = e.target as HTMLElement;
+    if (el === sheet) {
+      sheet.classList.toggle('is-read', sheet.scrollTop > 60);
+      return;
+    }
     if (!el.matches?.('[data-carousel]')) return;
     const i = Math.round(el.scrollLeft / (el.clientWidth || 1));
     const n = el.children.length;

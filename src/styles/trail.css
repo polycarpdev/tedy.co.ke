@@ -979,3 +979,8 @@ html.is-gated .trail .stage { touch-action: none; }
   .sheet-step { padding: 0.55rem; }
   .sheet-foot .btn[data-resume] { padding-inline: 0.9rem; font-size: 0.72rem; }
 }
+
+.ch-read { position: absolute; left: 50%; bottom: 0.9rem; z-index: 2; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1rem; translate: -50% 0; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 999px; background: rgba(7, 9, 12, 0.65); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #fff; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; animation: ch-bob 1.8s ease-in-out infinite; transition: opacity 0.3s; }
+.sheet.is-read .ch-read { opacity: 0; pointer-events: none; }
+@keyframes ch-bob { 50% { translate: -50% 0.25rem; } }
+@media (prefers-reduced-motion: reduce) { .ch-read { animation: none; } }

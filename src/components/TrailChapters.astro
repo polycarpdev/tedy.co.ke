@@ -32,6 +32,7 @@ const paragraphs = (t: string) => t.split(/\n\s*\n/).map((p) => p.trim()).filter
                 </figure>
               ))}
             </div>
+            <button class="ch-read" type="button" data-read>Read his story <Icon name="caret-down" /></button>
             {s.media.length > 1 && (
               <>
                 <p class="ch-counter" data-counter>1 / {s.media.length}</p>
