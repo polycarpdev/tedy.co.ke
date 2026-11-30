@@ -71,6 +71,7 @@ export function initTrail(root: HTMLElement): () => void {
   let lastWheel = 0;
   let wheelLock = 0;
   let vel = 0;
+  let snap = false;
   const teaseStart = performance.now() + 2200;
   const candleStars: SVGCircleElement[] = [];
 
@@ -157,6 +158,7 @@ export function initTrail(root: HTMLElement): () => void {
 
   function scrollToStop(i: number, behavior: ScrollBehavior = 'smooth') {
     markMoved();
+    if (behavior !== 'smooth') snap = true;
     if (i < 0) {
       if (behavior === 'smooth') glide(top);
       else window.scrollTo({ top, behavior });
@@ -256,6 +258,13 @@ export function initTrail(root: HTMLElement): () => void {
 
   function frame(now: number) {
     const t = target(progress());
+    const snapping = snap;
+    if (snap) {
+      snap = false;
+      current = t.x;
+      vel = 0;
+      lastLinked = Number.NaN;
+    }
     const prev = current;
     if (now - lastScrollAt < 90) {
       const nx = current + (t.x - current) * 0.6;
@@ -299,6 +308,7 @@ export function initTrail(root: HTMLElement): () => void {
     lastLinked = linked;
     const desired = auto ? seatX : linked;
     const limit = charH * 0.85 * dt;
+    if (snapping) tx = desired;
     const stepX = clamp(desired - tx, -limit, limit);
     tx += stepX;
     tedyWrap.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`;
