@@ -5,5 +5,5 @@ export const SITE = {
   url: 'https://tedy.co.ke',
   born: '1999-07-07',
   died: '2026-11-11',
-  launched: false,
+  launched: true,
 };
